@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="CR Mission">
+  <meta name="theme-color" content="#185FA5">
+  <link rel="manifest" href="manifest.json">
+  <title>Compte Rendu d'Exécution de Mission</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --c-primary:       #185FA5;
+      --c-primary-light: #E6F1FB;
+      --c-primary-mid:   #378ADD;
+      --c-primary-dark:  #0C447C;
+      --c-bg:            #ffffff;
+      --c-bg2:           #f5f5f5;
+      --c-border:        rgba(0,0,0,0.12);
+      --c-text:          #1a1a1a;
+      --c-muted:         #666666;
+      --radius:          8px;
+      --radius-lg:       12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --c-bg:            #1c1c1e;
+        --c-bg2:           #2c2c2e;
+        --c-border:        rgba(255,255,255,0.12);
+        --c-text:          #f0f0f0;
+        --c-muted:         #9a9a9a;
+        --c-primary-light: #0c2d4a;
+      }
+    }
+
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--c-bg2);
+      color: var(--c-text);
+      font-size: 16px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      background: var(--c-bg2);
+      min-height: 100vh;
+      padding-bottom: 70px;
+    }
+
+    /* HEADER */
+    .app-header {
+      background: var(--c-primary);
+      color: #fff;
+      padding: 20px 16px 16px;
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+      margin-bottom: 16px;
+    }
+    .app-header h2 { font-size: 17px; font-weight: 600; }
+    .header-meta { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .badge {
+      background: rgba(255,255,255,0.2);
+      border-radius: 20px;
+      padding: 4px 10px;
+      font-size: 11px;
+      color: #fff;
+    }
+
+    /* TABS */
+    .tabs {
+      display: flex;
+      border-bottom: 0.5px solid var(--c-border);
+      padding: 0 16px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      padding: 10px 14px;
+      font-size: 14px;
+      color: var(--c-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .tab.active {
+      color: var(--c-primary);
+      border-bottom-color: var(--c-primary);
+      font-weight: 600;
+    }
+
+    /* SECTIONS */
+    .section { padding: 0 16px; display: none; }
+    .section.active { display: block; }
+
+    /* CARDS */
+    .card {
+      background: var(--c-bg);
+      border: 0.5px solid var(--c-border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--c-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .card-title i { font-size: 16px; color: var(--c-primary-mid); }
+
+    /* MISSION N° PREFIX */
+    .mission-prefix {
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+    .mission-prefix span {
+      background: var(--c-bg2);
+      border: 0.5px solid var(--c-border);
+      border-right: none;
+      border-radius: var(--radius) 0 0 var(--radius);
+      height: 40px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      font-size: 14px;
+      color: var(--c-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .mission-prefix input {
+      flex: 1;
+      border-radius: 0 var(--radius) var(--radius) 0 !important;
+    }
+
+    /* FORM FIELDS */
+    .field { margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--c-muted);
+      margin-bottom: 5px;
+    }
+    .field input,
+    .field select {
+      width: 100%;
+      height: 40px;
+      font-size: 15px;
+      border: 0.5px solid var(--c-border);
+      border-radius: var(--radius);
+      padding: 0 12px;
+      background: var(--c-bg2);
+      color: var(--c-text);
+      outline: none;
+      appearance: none;
+    }
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--c-primary-mid);
+      box-shadow: 0 0 0 3px rgba(55,138,221,0.2);
+    }
+    .field-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
+
+    /* PERSONNEL MULTI (chef/chauffeur par période) */
+    .personnel-block {
+      background: var(--c-bg2);
+      border-radius: var(--radius);
+      padding: 10px;
+      margin-bottom: 8px;
+      border: 0.5px solid var(--c-border);
+    }
+    .personnel-block-title {
+      font-size: 11px;
+      color: var(--c-primary);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .personnel-block .field { margin-bottom: 8px; }
+    .personnel-block .field:last-child { margin-bottom: 0; }
+
+    /* DAY ROWS — 9 colonnes : Jour + 8 champs */
+    .day-header {
+      display: grid;
+      grid-template-columns: 66px repeat(8, minmax(0,1fr));
+      gap: 3px;
+      font-size: 8.5px;
+      color: var(--c-muted);
+      padding: 0 0 6px;
+      border-bottom: 0.5px solid var(--c-border);
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .day-header div:first-child { text-align: left; }
+
+    .day-row {
+      display: grid;
+      grid-template-columns: 66px repeat(8, minmax(0,1fr));
+      gap: 3px;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .day-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--c-text);
+      padding: 6px 0;
+    }
+    .day-row input {
+      height: 34px;
+      font-size: 11px;
+      text-align: center;
+      border: 0.5px solid var(--c-border);
+      border-radius: var(--radius);
+      background: var(--c-bg2);
+      color: var(--c-text);
+      padding: 0 2px;
+      width: 100%;
+      outline: none;
+    }
+    .day-row input:focus { border-color: var(--c-primary-mid); }
+
+    /* fret select dans la journée */
+    .day-row select {
+      height: 34px;
+      font-size: 11px;
+      border: 0.5px solid var(--c-border);
+      border-radius: var(--radius);
+      background: var(--c-bg2);
+      color: var(--c-text);
+      padding: 0 2px;
+      width: 100%;
+      outline: none;
+      appearance: none;
+      text-align: center;
+    }
+    .day-row select:focus { border-color: var(--c-primary-mid); }
+
+    /* FRET GRID */
+    .fret-grid {
+      display: grid;
+      grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+      gap: 8px;
+    }
+    .fret-item {
+      background: var(--c-bg2);
+      border-radius: var(--radius);
+      padding: 10px;
+    }
+    .fret-item label {
+      font-size: 11px;
+      color: var(--c-muted);
+      display: block;
+      margin-bottom: 5px;
+    }
+    .fret-item input {
+      width: 100%;
+      height: 34px;
+      font-size: 14px;
+      border: 0.5px solid var(--c-border);
+      border-radius: var(--radius);
+      padding: 0 8px;
+      background: var(--c-bg);
+      color: var(--c-text);
+      outline: none;
+      text-align: right;
+    }
+    .fret-item input:focus { border-color: var(--c-primary-mid); }
+
+    /* TOTAL BAR */
+    .total-bar {
+      background: var(--c-primary-light);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .total-bar span  { font-size: 13px; color: var(--c-primary-dark); }
+    .total-bar strong { font-size: 18px; font-weight: 600; color: var(--c-primary-dark); }
+
+    /* RECAP TABLE */
+    .recap-table { width: 100%; font-size: 13px; border-collapse: collapse; }
+    .recap-table th {
+      font-weight: 600;
+      color: var(--c-muted);
+      text-align: left;
+      padding: 6px 8px;
+      border-bottom: 0.5px solid var(--c-border);
+      font-size: 11px;
+    }
+    .recap-table td {
+      padding: 9px 8px;
+      border-bottom: 0.5px solid var(--c-border);
+      color: var(--c-text);
+    }
+    .recap-table tr:last-child td { border-bottom: none; }
+
+    /* INFO ROWS */
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 0.5px solid var(--c-border);
+      font-size: 14px;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-label { color: var(--c-muted); }
+    .info-value { font-weight: 600; color: var(--c-text); }
+
+    /* BUTTONS */
+    .btn-primary {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      background: var(--c-primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      margin-top: 16px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-primary:active { opacity: 0.85; transform: scale(0.99); }
+
+    .btn-outline {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      background: transparent;
+      color: var(--c-primary);
+      border: 0.5px solid var(--c-primary);
+      border-radius: var(--radius);
+      font-size: 15px;
+      cursor: pointer;
+      text-align: center;
+      margin-top: 10px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-outline:active { opacity: 0.75; }
+
+    /* SIGNATURE BOX */
+    .sig-box {
+      border: 1px dashed var(--c-border);
+      border-radius: var(--radius);
+      height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--c-muted);
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    /* SAVE NOTICE */
+    .save-notice {
+      text-align: center;
+      font-size: 13px;
+      color: var(--c-muted);
+      margin-top: 10px;
+      display: none;
+    }
+    .save-notice.show { display: block; color: #3B6D11; }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: var(--c-bg);
+      border-top: 0.5px solid var(--c-border);
+      display: flex;
+      z-index: 100;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .nav-btn {
+      flex: 1;
+      padding: 10px 4px 8px;
+      text-align: center;
+      cursor: pointer;
+      color: var(--c-muted);
+      font-size: 10px;
+      border: none;
+      background: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nav-btn i { display: block; font-size: 22px; margin-bottom: 2px; }
+    .nav-btn.active { color: var(--c-primary); }
+
+    /* FRET RECAP DANS JOURNEE */
+    .day-fret-summary {
+      font-size: 10px;
+      color: var(--c-muted);
+      margin-top: 2px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <h2>Compte Rendu d'Exécution de Mission</h2>
+    <div class="header-meta">
+      <span class="badge" id="badge-mission">Mission —</span>
+      <span class="badge" id="badge-semaine">Semaine —</span>
+      <span class="badge" id="badge-vehicule">Véhicule —</span>
+    </div>
+  </header>
+
+  <!-- TABS -->
+  <nav class="tabs">
+    <div class="tab active" onclick="showTab('infos')">Infos</div>
+    <div class="tab" onclick="showTab('semaine1')">Sem. 1</div>
+    <div class="tab" onclick="showTab('semaine2')">Sem. 2</div>
+    <div class="tab" onclick="showTab('fret')">Fret</div>
+    <div class="tab" onclick="showTab('recap')">Récap</div>
+  </nav>
+
+  <!-- ==================== INFOS ==================== -->
+  <section class="section active" id="tab-infos">
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-file-description"></i>Identification de la mission</div>
+
+      <div class="field">
+        <label>Mission N°</label>
+        <div class="mission-prefix">
+          <span>511RTRN</span>
+          <input type="text" id="mission_num" placeholder="ex : 2024-042" oninput="updateBadges()">
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Semaine</label>
+          <input type="week" id="semaine" oninput="updateBadges()">
+        </div>
+        <div class="field">
+          <label>N° Véhicule</label>
+          <input type="text" id="vehicule" placeholder="ex : 0123 AB 001" oninput="updateBadges()">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>N° RQ</label>
+        <input type="text" id="rq" placeholder="ex : RQ-2024-001">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-users"></i>Personnel</div>
+      <p style="font-size:12px;color:var(--c-muted);margin-bottom:10px;">Peut être modifié si le personnel change en cours de mission.</p>
+
+      <div class="personnel-block">
+        <div class="personnel-block-title">Chef de mission</div>
+        <div class="field"><label>Titulaire</label><input type="text" id="chef" placeholder="Grade Nom Prénom" oninput="updateBadges()"></div>
+        <div class="field"><label>Remplaçant (si changement)</label><input type="text" id="chef2" placeholder="Grade Nom Prénom (optionnel)"></div>
+      </div>
+
+      <div class="personnel-block">
+        <div class="personnel-block-title">Chauffeur</div>
+        <div class="field"><label>Titulaire</label><input type="text" id="chauffeur" placeholder="Grade Nom Prénom"></div>
+        <div class="field"><label>Remplaçant (si changement)</label><input type="text" id="chauffeur2" placeholder="Grade Nom Prénom (optionnel)"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-credit-card"></i>Cartes & Identifiants</div>
+
+      <div class="field">
+        <label>N° BMR / SEA (Type et litres)</label>
+        <input type="text" id="bmr" placeholder="ex : BMR-12345 — 200L">
+      </div>
+      <div class="field">
+        <label>N° Carte WEX</label>
+        <input type="text" id="wex" placeholder="Numéro de la carte carburant">
+      </div>
+      <div class="field">
+        <label>N° Badge autoroute</label>
+        <input type="text" id="badge_autoroute" placeholder="ex : AP-001234">
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ==================== SEMAINE 1 ==================== -->
+  <section class="section" id="tab-semaine1">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-calendar"></i>Semaine 1 — Saisie journalière</div>
+      <div class="day-header">
+        <div>Jour</div>
+        <div>Litres</div>
+        <div>AD Blue</div>
+        <div>Km chgé</div>
+        <div>Km tot.</div>
+        <div>Repas</div>
+        <div>Nuitée €</div>
+        <div>Poids T</div>
+        <div>Vol. m³</div>
+      </div>
+      <div id="days-s1"></div>
+    </div>
+
+  </section>
+
+  <!-- ==================== SEMAINE 2 ==================== -->
+  <section class="section" id="tab-semaine2">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-calendar"></i>Semaine 2 — Saisie journalière</div>
+      <div class="day-header">
+        <div>Jour</div>
+        <div>Litres</div>
+        <div>AD Blue</div>
+        <div>Km chgé</div>
+        <div>Km tot.</div>
+        <div>Repas</div>
+        <div>Nuitée €</div>
+        <div>Poids T</div>
+        <div>Vol. m³</div>
+      </div>
+      <div id="days-s2"></div>
+    </div>
+
+  </section>
+
+  <!-- ==================== FRET ==================== -->
+  <section class="section" id="tab-fret">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-package"></i>Fret transporté — Récapitulatif par catégorie</div>
+      <p style="font-size:12px;color:var(--c-muted);margin-bottom:12px;">Les totaux sont calculés automatiquement depuis la saisie journalière (poids et volume par catégorie).</p>
+      <div class="fret-grid" id="fret-recap-grid">
+        <!-- rempli dynamiquement -->
+      </div>
+      <div class="total-bar">
+        <span>Total poids fret</span>
+        <strong id="total-fret">0,0 T</strong>
+      </div>
+      <div class="total-bar" style="margin-top:6px;">
+        <span>Total volume fret</span>
+        <strong id="total-fret-vol">0,0 m³</strong>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-pencil"></i>Signature chef de mission</div>
+      <div class="sig-box">Zone de signature</div>
+    </div>
+  </section>
+
+  <!-- ==================== RECAP ==================== -->
+  <section class="section" id="tab-recap">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-report"></i>Totaux de la mission</div>
+      <div class="info-row"><span class="info-label">Litres consommés</span>   <span class="info-value" id="r-litres">—</span></div>
+      <div class="info-row"><span class="info-label">AD Blue consommé</span>   <span class="info-value" id="r-adblue">—</span></div>
+      <div class="info-row"><span class="info-label">Kms chargé total</span>   <span class="info-value" id="r-kms-charge">—</span></div>
+      <div class="info-row"><span class="info-label">Kms total</span>          <span class="info-value" id="r-kms-total">—</span></div>
+      <div class="info-row"><span class="info-label">Repas payants</span>      <span class="info-value" id="r-repas">—</span></div>
+      <div class="info-row"><span class="info-label">Nuitées (total équipage)</span><span class="info-value" id="r-nuitee">—</span></div>
+      <div class="info-row"><span class="info-label">Poids total transporté</span><span class="info-value" id="r-fret">—</span></div>
+      <div class="info-row"><span class="info-label">Volume total transporté</span><span class="info-value" id="r-fret-vol">—</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-calendar-week"></i>Jours renseignés</div>
+      <table class="recap-table">
+        <thead>
+          <tr><th>Jour</th><th>L.</th><th>AD Blue</th><th>Km chgé</th><th>Km tot.</th><th>Rp.</th><th>Nuitée</th><th>T</th><th>m³</th></tr>
+        </thead>
+        <tbody id="recap-tbody"></tbody>
+      </table>
+    </div>
+
+    <button class="btn-primary" onclick="exportData()">
+      <i class="ti ti-mail"></i> Générer rapport & Envoyer
+    </button>
+    <button class="btn-outline" onclick="resetForm()">Nouveau document</button>
+    <p class="save-notice" id="save-notice"></p>
+  </section>
+
+</div><!-- /app -->
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="showTab('infos');setNav(this)">
+    <i class="ti ti-home"></i>Infos
+  </button>
+  <button class="nav-btn" onclick="showTab('semaine1');setNav(this)">
+    <i class="ti ti-calendar"></i>Sem. 1
+  </button>
+  <button class="nav-btn" onclick="showTab('semaine2');setNav(this)">
+    <i class="ti ti-calendar-stats"></i>Sem. 2
+  </button>
+  <button class="nav-btn" onclick="showTab('fret');updateFretRecap();setNav(this)">
+    <i class="ti ti-package"></i>Fret
+  </button>
+  <button class="nav-btn" onclick="showTab('recap');updateRecap();setNav(this)">
+    <i class="ti ti-chart-bar"></i>Récap
+  </button>
+</nav>
+
+<script>
+  const JOURS = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+
+  const FRET_CATS = [
+    {code:'CV', label:'Com. vivres'},
+    {code:'CA', label:'Com. autre'},
+    {code:'ES', label:'Essence service'},
+    {code:'SS', label:'Santé'},
+    {code:'AA', label:'Armée de l\'air'},
+    {code:'MN', label:'Marine'},
+    {code:'MU', label:'Mat. munitions'},
+    {code:'MS', label:'Mat. sensible'},
+    {code:'MA', label:'Mat. autres'}
+  ];
+
+  /* CONSTRUCTION DES LIGNES DE JOURS */
+  function buildDayRows(containerId, prefix) {
+    var container = document.getElementById(containerId);
+    container.innerHTML = '';
+
+    var selectOptions = '<option value="">—</option>';
+    FRET_CATS.forEach(function(c) {
+      selectOptions += '<option value="' + c.code + '">' + c.code + '</option>';
+    });
+
+    JOURS.forEach(function(jour, i) {
+      // Ligne principale : 9 colonnes
+      var row = document.createElement('div');
+      row.className = 'day-row';
+      row.innerHTML =
+        '<div class="day-label">' + jour + '</div>' +
+        '<input type="number" id="' + prefix + '_li_' + i + '" placeholder="—" min="0" oninput="updateRecapLive()">' +
+        '<input type="number" id="' + prefix + '_ad_' + i + '" placeholder="—" min="0" step="0.1" oninput="updateRecapLive()">' +
+        '<input type="number" id="' + prefix + '_kc_' + i + '" placeholder="—" min="0" oninput="updateRecapLive()">' +
+        '<input type="number" id="' + prefix + '_kt_' + i + '" placeholder="—" min="0" oninput="updateRecapLive()">' +
+        '<input type="number" id="' + prefix + '_rp_' + i + '" placeholder="—" min="0" oninput="updateRecapLive()">' +
+        '<input type="number" id="' + prefix + '_nu_' + i + '" placeholder="—" min="0" step="0.01" oninput="updateRecapLive()">' +
+        '<input type="number" id="' + prefix + '_po_' + i + '" placeholder="—" min="0" step="0.1" oninput="updateFretRecap()">' +
+        '<input type="number" id="' + prefix + '_vo_' + i + '" placeholder="—" min="0" step="0.1" oninput="updateFretRecap()">';
+      container.appendChild(row);
+
+      // Ligne catégorie fret (sous chaque jour)
+      var row2 = document.createElement('div');
+      row2.style.cssText = 'display:grid;grid-template-columns:66px 1fr;gap:3px;margin-bottom:10px;margin-top:-2px;';
+      row2.innerHTML =
+        '<div style="font-size:9px;color:var(--c-muted);display:flex;align-items:center;padding-left:1px;">Fret :</div>' +
+        '<div style="grid-column:2/10;">' +
+        '<select id="' + prefix + '_fc_' + i + '" style="height:26px;font-size:11px;border:0.5px solid var(--c-border);border-radius:var(--radius);background:var(--c-bg2);color:var(--c-text);padding:0 4px;width:100%;outline:none;appearance:none;" oninput="updateFretRecap()">' +
+        selectOptions +
+        '</select></div>';
+      container.appendChild(row2);
+    });
+  }
+
+  /* NAVIGATION TABS */
+  function showTab(name) {
+    document.querySelectorAll('.section').forEach(function(s) { s.classList.remove('active'); });
+    document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+    document.getElementById('tab-' + name).classList.add('active');
+    var tabOrder = ['infos','semaine1','semaine2','fret','recap'];
+    var idx = tabOrder.indexOf(name);
+    if (idx >= 0) document.querySelectorAll('.tab')[idx].classList.add('active');
+    if (name === 'recap') updateRecap();
+    if (name === 'fret') updateFretRecap();
+  }
+
+  function setNav(btn) {
+    document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+  }
+
+  /* MISE À JOUR HEADER */
+  function updateBadges() {
+    var sem     = document.getElementById('semaine').value;
+    var veh     = document.getElementById('vehicule').value;
+    var mnum    = document.getElementById('mission_num').value;
+
+    document.getElementById('badge-mission').textContent =
+      mnum ? '511RTRN ' + mnum : 'Mission —';
+    document.getElementById('badge-semaine').textContent =
+      sem ? 'Sem. ' + sem.split('-W')[1] + ' / ' + sem.split('-W')[0] : 'Semaine —';
+    document.getElementById('badge-vehicule').textContent = veh || 'Véhicule —';
+  }
+
+  /* HELPERS */
+  function getNum(id) {
+    var el = document.getElementById(id);
+    return el ? (parseFloat(el.value) || 0) : 0;
+  }
+  function getVal(id) {
+    var el = document.getElementById(id);
+    return el ? (el.value || '') : '';
+  }
+
+  /* FRET RECAP (calculé depuis les journées) */
+  function updateFretRecap() {
+    var totByCode = {};
+    var volByCode = {};
+    FRET_CATS.forEach(function(c) { totByCode[c.code] = 0; volByCode[c.code] = 0; });
+
+    ['s1','s2'].forEach(function(sem) {
+      JOURS.forEach(function(j, i) {
+        var cat   = getVal(sem + '_fc_' + i);
+        var poids = getNum(sem + '_po_' + i);
+        var vol   = getNum(sem + '_vo_' + i);
+        if (cat && totByCode[cat] !== undefined) {
+          totByCode[cat] += poids;
+          volByCode[cat] += vol;
+        }
+      });
+    });
+
+    var grid = document.getElementById('fret-recap-grid');
+    grid.innerHTML = '';
+    var totalP = 0, totalV = 0;
+
+    FRET_CATS.forEach(function(c) {
+      var p = totByCode[c.code];
+      var v = volByCode[c.code];
+      totalP += p;
+      totalV += v;
+      var item = document.createElement('div');
+      item.className = 'fret-item';
+      item.innerHTML =
+        '<label>' + c.code + ' — ' + c.label + '</label>' +
+        '<div style="display:flex;gap:4px;">' +
+        '<div style="flex:1;text-align:right;font-size:14px;font-weight:600;color:var(--c-text);">' + (p > 0 ? p.toFixed(1) + ' T' : '—') + '</div>' +
+        '<div style="flex:1;text-align:right;font-size:12px;color:var(--c-muted);">' + (v > 0 ? v.toFixed(1) + ' m³' : '—') + '</div>' +
+        '</div>';
+      grid.appendChild(item);
+    });
+
+    document.getElementById('total-fret').textContent = totalP.toFixed(1) + ' T';
+    document.getElementById('total-fret-vol').textContent = totalV.toFixed(1) + ' m³';
+  }
+
+  /* RECAP LIVE (header stats) */
+  function updateRecapLive() { /* lightweight, pas besoin ici */ }
+
+  /* MISE À JOUR RÉCAP */
+  function updateRecap() {
+    var totKC = 0, totKT = 0, totLi = 0, totAd = 0, totRp = 0, totNu = 0, totP = 0, totV = 0;
+    var tbody = document.getElementById('recap-tbody');
+    tbody.innerHTML = '';
+
+    ['s1','s2'].forEach(function(sem, si) {
+      JOURS.forEach(function(jour, i) {
+        var li = getNum(sem + '_li_' + i);
+        var ad = getNum(sem + '_ad_' + i);
+        var kc = getNum(sem + '_kc_' + i);
+        var kt = getNum(sem + '_kt_' + i);
+        var rp = getNum(sem + '_rp_' + i);
+        var nu = getNum(sem + '_nu_' + i);
+        var po = getNum(sem + '_po_' + i);
+        var vo = getNum(sem + '_vo_' + i);
+        totLi += li; totAd += ad; totKC += kc; totKT += kt;
+        totRp += rp; totNu += nu; totP  += po; totV  += vo;
+
+        if (li || ad || kc || kt || rp || nu || po || vo) {
+          var tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td>' + jour + ' <span style="font-size:10px;color:var(--c-muted)">S' + (si+1) + '</span></td>' +
+            '<td>' + (li || '—') + '</td>' +
+            '<td>' + (ad ? ad.toFixed(1) : '—') + '</td>' +
+            '<td>' + (kc || '—') + '</td>' +
+            '<td>' + (kt || '—') + '</td>' +
+            '<td>' + (rp || '—') + '</td>' +
+            '<td>' + (nu ? nu.toFixed(2) + ' €' : '—') + '</td>' +
+            '<td>' + (po ? po.toFixed(1) : '—') + '</td>' +
+            '<td>' + (vo ? vo.toFixed(1) : '—') + '</td>';
+          tbody.appendChild(tr);
+        }
+      });
+    });
+
+    document.getElementById('r-kms-charge').textContent = totKC ? totKC + ' km' : '—';
+    document.getElementById('r-kms-total').textContent  = totKT ? totKT + ' km' : '—';
+    document.getElementById('r-litres').textContent     = totLi ? totLi + ' L'  : '—';
+    document.getElementById('r-adblue').textContent     = totAd ? totAd.toFixed(1) + ' L'  : '—';
+    document.getElementById('r-repas').textContent      = totRp || '—';
+    document.getElementById('r-nuitee').textContent     = totNu ? totNu.toFixed(2) + ' €' : '—';
+    document.getElementById('r-fret').textContent       = totP  ? totP.toFixed(1) + ' T'  : '—';
+    document.getElementById('r-fret-vol').textContent   = totV  ? totV.toFixed(1) + ' m³' : '—';
+  }
+
+  /* ============================================================
+     EXPORT HTML — tableau style "formulaire militaire"
+  ============================================================ */
+  function exportData() {
+    var mission  = '511RTRN' + (getVal('mission_num') ? ' ' + getVal('mission_num') : '');
+    var chef     = getVal('chef')     || 'ND';
+    var chef2    = getVal('chef2');
+    var chauf    = getVal('chauffeur')  || 'ND';
+    var chauf2   = getVal('chauffeur2');
+    var veh      = getVal('vehicule')   || 'ND';
+    var rq       = getVal('rq')         || 'ND';
+    var sem      = getVal('semaine');
+    var bmr      = getVal('bmr')        || 'ND';
+    var wex      = getVal('wex')        || 'ND';
+    var badgeap  = getVal('badge_autoroute') || 'ND';
+
+    var semLabel = sem ? 'Semaine ' + sem.split('-W')[1] + ' / ' + sem.split('-W')[0] : 'ND';
+
+    // ---- calcul fret par catégorie ----
+    var totByCode = {};
+    var volByCode = {};
+    FRET_CATS.forEach(function(c) { totByCode[c.code] = 0; volByCode[c.code] = 0; });
+
+    var joursData = [];
+    ['s1','s2'].forEach(function(s, si) {
+      JOURS.forEach(function(jour, i) {
+        var li = getNum(s + '_li_' + i);
+        var ad = getNum(s + '_ad_' + i);
+        var kc = getNum(s + '_kc_' + i);
+        var kt = getNum(s + '_kt_' + i);
+        var rp = getNum(s + '_rp_' + i);
+        var nu = getNum(s + '_nu_' + i);
+        var po = getNum(s + '_po_' + i);
+        var vo = getNum(s + '_vo_' + i);
+        var fc = getVal(s + '_fc_' + i);
+        if (li || ad || kc || kt || rp || nu || po || vo) {
+          joursData.push({jour: jour, sem: si+1, li:li, ad:ad, kc:kc, kt:kt, rp:rp, nu:nu, po:po, vo:vo, fc:fc});
+          if (fc && totByCode[fc] !== undefined) {
+            totByCode[fc] += po;
+            volByCode[fc] += vo;
+          }
+        }
+      });
+    });
+
+    var totalP = 0, totalV = 0, totalKC = 0, totalKT = 0, totalLi = 0, totalAd = 0, totalRp = 0, totalNu = 0;
+    joursData.forEach(function(d) {
+      totalLi += d.li; totalAd += d.ad; totalKC += d.kc; totalKT += d.kt;
+      totalRp += d.rp; totalNu += d.nu; totalP  += d.po; totalV  += d.vo;
+    });
+
+    // ---- lignes journalières ----
+    var jourRows = '';
+    joursData.forEach(function(d) {
+      var fcLabel = '';
+      if (d.fc) { var cat = FRET_CATS.find(function(c){return c.code===d.fc;}); fcLabel = cat ? d.fc + ' - ' + cat.label : d.fc; }
+      jourRows +=
+        '<tr>' +
+        '<td>' + d.jour + ' <small>S' + d.sem + '</small></td>' +
+        '<td style="text-align:right">' + (d.li || '—') + '</td>' +
+        '<td style="text-align:right">' + (d.ad ? d.ad.toFixed(1) : '—') + '</td>' +
+        '<td style="text-align:right">' + (d.kc || '—') + '</td>' +
+        '<td style="text-align:right">' + (d.kt || '—') + '</td>' +
+        '<td style="text-align:center">' + (d.rp || '—') + '</td>' +
+        '<td style="text-align:right">' + (d.nu ? d.nu.toFixed(2) + ' €' : '—') + '</td>' +
+        '<td style="text-align:right">' + (d.po ? d.po.toFixed(1) : '—') + '</td>' +
+        '<td style="text-align:right">' + (d.vo ? d.vo.toFixed(1) : '—') + '</td>' +
+        '<td style="font-size:11px">' + (fcLabel || '—') + '</td>' +
+        '</tr>';
+    });
+
+    // ---- lignes fret par catégorie ----
+    var fretRows = '';
+    FRET_CATS.forEach(function(c) {
+      var p = totByCode[c.code];
+      var v = volByCode[c.code];
+      if (p > 0 || v > 0) {
+        fretRows +=
+          '<tr>' +
+          '<td><strong>' + c.code + '</strong> — ' + c.label + '</td>' +
+          '<td style="text-align:right">' + p.toFixed(1) + '</td>' +
+          '<td style="text-align:right">' + v.toFixed(1) + '</td>' +
+          '</tr>';
+      }
+    });
+    if (!fretRows) fretRows = '<tr><td colspan="3" style="color:#999;font-style:italic">Aucune donnée de fret saisie</td></tr>';
+
+    var chefDisplay = chef + (chef2 ? ' <span style="color:#666;font-size:11px">(puis&nbsp;' + chef2 + ')</span>' : '');
+    var chaufDisplay = chauf + (chauf2 ? ' <span style="color:#666;font-size:11px">(puis&nbsp;' + chauf2 + ')</span>' : '');
+
+    var html =
+      '<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">' +
+      '<style>' +
+      'body{font-family:Arial,sans-serif;font-size:13px;color:#1a1a1a;margin:0;padding:20px;background:#fff;}' +
+      'h1{font-size:16px;font-weight:700;text-align:center;margin:0 0 4px;text-transform:uppercase;letter-spacing:0.05em;}' +
+      '.subtitle{text-align:center;font-size:12px;color:#555;margin-bottom:18px;}' +
+      '.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1.5px solid #185FA5;margin-bottom:14px;}' +
+      '.info-cell{padding:5px 10px;border-right:0.5px solid #c0c0c0;border-bottom:0.5px solid #c0c0c0;}' +
+      '.info-cell:nth-child(even){border-right:none;}' +
+      '.info-cell:nth-last-child(-n+2){border-bottom:none;}' +
+      '.info-label{font-size:10px;color:#666;text-transform:uppercase;letter-spacing:0.04em;}' +
+      '.info-value{font-size:13px;font-weight:600;margin-top:1px;}' +
+      'table{width:100%;border-collapse:collapse;margin-bottom:14px;}' +
+      'th{background:#185FA5;color:#fff;padding:6px 8px;font-size:11px;text-align:left;font-weight:600;}' +
+      'td{padding:6px 8px;border-bottom:0.5px solid #ddd;vertical-align:middle;}' +
+      'tr:nth-child(even) td{background:#f5f8fc;}' +
+      'tr:last-child td{border-bottom:none;}' +
+      '.section-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#185FA5;border-bottom:2px solid #185FA5;padding-bottom:4px;margin:16px 0 8px;}' +
+      '.totals-row td{background:#E6F1FB!important;font-weight:700;border-top:1.5px solid #185FA5;}' +
+      '.sig-box{border:1px dashed #aaa;height:70px;margin-top:8px;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:12px;}' +
+      '@media print{body{padding:10px;}}' +
+      '</style></head><body>' +
+
+      '<h1>Compte Rendu d\'Exécution de Mission</h1>' +
+      '<div class="subtitle">511<sup>e</sup> Régiment de Train — Mission ' + mission + '</div>' +
+
+      '<div class="info-grid">' +
+      '<div class="info-cell"><div class="info-label">Mission N°</div><div class="info-value">' + mission + '</div></div>' +
+      '<div class="info-cell"><div class="info-label">Semaine</div><div class="info-value">' + semLabel + '</div></div>' +
+      '<div class="info-cell"><div class="info-label">Chef de mission</div><div class="info-value">' + chefDisplay + '</div></div>' +
+      '<div class="info-cell"><div class="info-label">Chauffeur</div><div class="info-value">' + chaufDisplay + '</div></div>' +
+      '<div class="info-cell"><div class="info-label">N° Véhicule</div><div class="info-value">' + veh + '</div></div>' +
+      '<div class="info-cell"><div class="info-label">N° RQ</div><div class="info-value">' + rq + '</div></div>' +
+      '<div class="info-cell"><div class="info-label">N° BMR / SEA</div><div class="info-value">' + bmr + '</div></div>' +
+      '<div class="info-cell"><div class="info-label">N° Carte WEX</div><div class="info-value">' + wex + '</div></div>' +
+      '<div class="info-cell"><div class="info-label">N° Badge autoroute</div><div class="info-value">' + badgeap + '</div></div>' +
+      '<div class="info-cell"><div class="info-label">Nuitées équipage (total)</div><div class="info-value">' +
+        (totalNu > 0 ? totalNu.toFixed(2) + ' €' : 'ND') +
+      '</div></div>' +
+      '</div>' +
+
+      '<div class="section-title">Saisie journalière</div>' +
+      '<table>' +
+      '<thead><tr><th>Jour</th><th>Litres</th><th>AD Blue</th><th>Km chargé</th><th>Km total</th><th>Repas pay.</th><th>Nuitée</th><th>Poids (T)</th><th>Vol. (m³)</th><th>Catégorie fret</th></tr></thead>' +
+      '<tbody>' + (jourRows || '<tr><td colspan="10" style="color:#999;font-style:italic">Aucune donnée journalière saisie</td></tr>') + '</tbody>' +
+      '<tfoot><tr class="totals-row">' +
+      '<td>TOTAL</td>' +
+      '<td style="text-align:right">' + (totalLi ? totalLi + ' L' : '—') + '</td>' +
+      '<td style="text-align:right">' + (totalAd ? totalAd.toFixed(1) + ' L' : '—') + '</td>' +
+      '<td style="text-align:right">' + (totalKC || '—') + '</td>' +
+      '<td style="text-align:right">' + (totalKT || '—') + '</td>' +
+      '<td style="text-align:center">' + (totalRp || '—') + '</td>' +
+      '<td style="text-align:right">' + (totalNu ? totalNu.toFixed(2) + ' €' : '—') + '</td>' +
+      '<td style="text-align:right">' + (totalP ? totalP.toFixed(1) + ' T' : '—') + '</td>' +
+      '<td style="text-align:right">' + (totalV ? totalV.toFixed(1) + ' m³' : '—') + '</td>' +
+      '<td></td>' +
+      '</tr></tfoot>' +
+      '</table>' +
+
+      '<div class="section-title">Fret transporté par catégorie</div>' +
+      '<table>' +
+      '<thead><tr><th>Catégorie</th><th>Poids total (T)</th><th>Volume total (m³)</th></tr></thead>' +
+      '<tbody>' + fretRows + '</tbody>' +
+      '<tfoot><tr class="totals-row">' +
+      '<td>TOTAL FRET</td>' +
+      '<td style="text-align:right">' + totalP.toFixed(1) + ' T</td>' +
+      '<td style="text-align:right">' + totalV.toFixed(1) + ' m³</td>' +
+      '</tr></tfoot>' +
+      '</table>' +
+
+      '<div class="section-title">Signature chef de mission</div>' +
+      '<div class="sig-box">Signature</div>' +
+
+      '</body></html>';
+
+    // Ouvrir dans une nouvelle fenêtre + proposer partage
+    var win = window.open('', '_blank');
+    if (win) {
+      win.document.write(html);
+      win.document.close();
+      win.focus();
+      // Si mobile, propose impression / partage via le navigateur
+    } else {
+      // Fallback : Web Share API avec texte simplifié
+      var txt = buildTextExport();
+      if (navigator.share) {
+        navigator.share({ title: 'CR Mission ' + mission, text: txt });
+      } else {
+        navigator.clipboard.writeText(txt).then(function() {
+          showNotice('Données copiées dans le presse-papiers ✓');
+        }).catch(function() {
+          showNotice('Export non disponible dans ce navigateur.');
+        });
+      }
+    }
+  }
+
+  function buildTextExport() {
+    var mission = '511RTRN' + (getVal('mission_num') ? ' ' + getVal('mission_num') : '');
+    var sem = getVal('semaine');
+    var semLabel = sem ? 'Semaine ' + sem.split('-W')[1] + '/' + sem.split('-W')[0] : 'ND';
+    var txt = "COMPTE RENDU D'EXÉCUTION DE MISSION\n====================================\n";
+    txt += "Mission N°     : " + mission + "\n";
+    txt += "Semaine        : " + semLabel + "\n";
+    txt += "N° RQ          : " + (getVal('rq') || 'ND') + "\n";
+    txt += "N° Véhicule    : " + (getVal('vehicule') || 'ND') + "\n";
+    txt += "Chef de mission: " + (getVal('chef') || 'ND') + (getVal('chef2') ? ' / ' + getVal('chef2') : '') + "\n";
+    txt += "Chauffeur      : " + (getVal('chauffeur') || 'ND') + (getVal('chauffeur2') ? ' / ' + getVal('chauffeur2') : '') + "\n";
+    txt += "N° BMR/SEA     : " + (getVal('bmr') || 'ND') + "\n";
+    txt += "N° Carte WEX   : " + (getVal('wex') || 'ND') + "\n";
+    txt += "Badge autoroute: " + (getVal('badge_autoroute') || 'ND') + "\n\n";
+
+    ['s1','s2'].forEach(function(s, si) {
+      txt += "--- SEMAINE " + (si+1) + " ---\n";
+      JOURS.forEach(function(jour, i) {
+        var li = getNum(s+'_li_'+i), ad = getNum(s+'_ad_'+i);
+        var kc = getNum(s+'_kc_'+i), kt = getNum(s+'_kt_'+i);
+        var rp = getNum(s+'_rp_'+i), nu = getNum(s+'_nu_'+i);
+        var po = getNum(s+'_po_'+i), vo = getNum(s+'_vo_'+i);
+        var fc = getVal(s+'_fc_'+i);
+        if (li||ad||kc||kt||rp||nu||po||vo) {
+          txt += "  " + jour + " : " + li + "L / " + ad.toFixed(1) + "L ADB / " + kc + "km chg / " + kt + "km tot / " + rp + " repas / " + nu.toFixed(2) + "€ nuit / " + po.toFixed(1) + "T / " + vo.toFixed(1) + "m³ [" + (fc||'—') + "]\n";
+        }
+      });
+    });
+    return txt;
+  }
+
+  /* REMISE À ZÉRO */
+  function resetForm() {
+    if (!confirm('Effacer toutes les données et commencer un nouveau document ?')) return;
+    document.querySelectorAll('input, select').forEach(function(el) { el.value = ''; });
+    updateBadges();
+    updateFretRecap();
+    showTab('infos');
+    document.querySelectorAll('.nav-btn')[0].classList.add('active');
+  }
+
+  /* NOTIFICATION */
+  function showNotice(msg) {
+    var n = document.getElementById('save-notice');
+    n.textContent = msg;
+    n.classList.add('show');
+    setTimeout(function() { n.classList.remove('show'); }, 3000);
+  }
+
+  /* INIT */
+  buildDayRows('days-s1', 's1');
+  buildDayRows('days-s2', 's2');
+  updateFretRecap();
+</script>
+
+</body>
+</html>
